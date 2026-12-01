@@ -43,46 +43,68 @@ finally:
 
 
 def main() -> int:
-	parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-	parser.add_argument("--web-dir", required=True, help="ITSystems-Website/apps/web (holds wrangler.jsonc)")
-	parser.add_argument("--env", required=True, choices=["staging", "production"], help="wrangler environment")
-	parser.add_argument("--url", required=True, help="the website's public URL")
-	parser.add_argument("--container", default="its-erp-backend-1", help="ERP backend container")
-	parser.add_argument("--site", default="erp.localhost", help="Frappe site name")
-	args = parser.parse_args()
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument(
+        "--web-dir",
+        required=True,
+        help="ITSystems-Website/apps/web (holds wrangler.jsonc)",
+    )
+    parser.add_argument(
+        "--env",
+        required=True,
+        choices=["staging", "production"],
+        help="wrangler environment",
+    )
+    parser.add_argument("--url", required=True, help="the website's public URL")
+    parser.add_argument(
+        "--container", default="its-erp-backend-1", help="ERP backend container"
+    )
+    parser.add_argument("--site", default="erp.localhost", help="Frappe site name")
+    args = parser.parse_args()
 
-	token = secrets.token_hex(32)  # 64 characters; the website requires at least 32
+    token = secrets.token_hex(32)  # 64 characters; the website requires at least 32
 
-	npx = shutil.which("npx.cmd") or shutil.which("npx")
-	if not npx:
-		print("npx not found: install Node.js, or follow docs/08 §4 by hand.")
-		return 1
-	print(f"Website: saving ERP_PULL_TOKEN on {args.env}...")
-	web = subprocess.run(
-		[npx, "wrangler", "secret", "put", "ERP_PULL_TOKEN", "--env", args.env],
-		input=token,
-		text=True,
-		cwd=args.web_dir,
-	)
-	if web.returncode != 0:
-		print("Website: wrangler failed; nothing was changed in the ERP.")
-		return 1
+    npx = shutil.which("npx.cmd") or shutil.which("npx")
+    if not npx:
+        print("npx not found: install Node.js, or follow docs/08 §4 by hand.")
+        return 1
+    print(f"Website: saving ERP_PULL_TOKEN on {args.env}...")
+    web = subprocess.run(
+        [npx, "wrangler", "secret", "put", "ERP_PULL_TOKEN", "--env", args.env],
+        input=token,
+        check=False,
+        text=True,
+        cwd=args.web_dir,
+    )
+    if web.returncode != 0:
+        print("Website: wrangler failed; nothing was changed in the ERP.")
+        return 1
 
-	print("ERP: saving the connection...")
-	erp = subprocess.run(
-		[
-			"docker", "exec", "-i", "-w", "/home/frappe/frappe-bench/sites", args.container,
-			"/home/frappe/frappe-bench/env/bin/python", "-c", ERP_CODE, args.url, args.site,
-		],
-		input=token,
-		text=True,
-	)
-	if erp.returncode != 0:
-		print("ERP: saving failed. Run again; it makes a fresh token for both sides.")
-		return 1
-	print("Done. The connection is saved; website requests are pulled every minute.")
-	return 0
+    print("ERP: saving the connection...")
+    erp = subprocess.run(
+        [
+            "docker",
+            "exec",
+            "-i",
+            "-w",
+            "/home/frappe/frappe-bench/sites",
+            args.container,
+            "/home/frappe/frappe-bench/env/bin/python",
+            "-c",
+            ERP_CODE,
+            args.url,
+            args.site,
+        ],
+        input=token,
+        check=False,
+        text=True,
+    )
+    if erp.returncode != 0:
+        print("ERP: saving failed. Run again; it makes a fresh token for both sides.")
+        return 1
+    print("Done. The connection is saved; website requests are pulled every minute.")
+    return 0
 
 
 if __name__ == "__main__":
-	sys.exit(main())
+    sys.exit(main())
