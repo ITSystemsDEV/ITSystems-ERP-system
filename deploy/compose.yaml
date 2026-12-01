@@ -66,6 +66,19 @@ services:
 
   backend:
     <<: *erp
+    # Same as the image's CMD but with a 300 s timeout: one-off requests such as the setup wizard
+    # run longer than 120 s on slow disks. Keep in step with PROXY_READ_TIMEOUT below.
+    command:
+      - /home/frappe/frappe-bench/env/bin/gunicorn
+      - --chdir=/home/frappe/frappe-bench/sites
+      - --bind=0.0.0.0:8000
+      - --threads=4
+      - --workers=2
+      - --worker-class=gthread
+      - --worker-tmp-dir=/dev/shm
+      - --timeout=300
+      - --preload
+      - frappe.app:application
 
   frontend:
     <<: *erp
@@ -77,6 +90,7 @@ services:
       UPSTREAM_REAL_IP_ADDRESS: 0.0.0.0/0
       UPSTREAM_REAL_IP_HEADER: X-Forwarded-For
       CLIENT_MAX_BODY_SIZE: 50m
+      PROXY_READ_TIMEOUT: 300s
     depends_on:
       backend:
         condition: service_started
