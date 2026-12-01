@@ -1,0 +1,17 @@
+# TLS on the office LAN with Caddy's internal CA (00-technical-plan.md §4.4).
+# Install Caddy's root certificate on company devices once: deploy/RUNBOOK.md §3.
+{
+	admin off
+}
+
+{$ERP_HOSTNAME} {
+	tls internal
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+	reverse_proxy frontend:8080
+}

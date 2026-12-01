@@ -1,0 +1,152 @@
+# ITSystems ERP on the office LAN (ADR-006). From deploy/:
+#   docker compose up -d                          start or update
+#   docker compose --profile setup run --rm create-site   first install only
+#   docker compose --profile setup run --rm migrate       after every image update
+# Only Caddy publishes ports (443/80 on the LAN). Nothing is forwarded from the internet.
+name: its-erp
+
+x-erp: &erp
+  image: ${ERP_IMAGE:-its-erp}:${ERP_IMAGE_TAG:-latest}
+  restart: unless-stopped
+  depends_on:
+    configurator:
+      condition: service_completed_successfully
+  volumes:
+    - sites:/home/frappe/frappe-bench/sites
+    - logs:/home/frappe/frappe-bench/logs
+  networks: [erp]
+
+services:
+  configurator:
+    <<: *erp
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis-cache:
+        condition: service_started
+      redis-queue:
+        condition: service_started
+    entrypoint: ["bash", "-c"]
+    command:
+      - >
+        ls -1 apps > sites/apps.txt;
+        bench set-config -g db_host db;
+        bench set-config -gp db_port 3306;
+        bench set-config -g redis_cache "redis://redis-cache:6379";
+        bench set-config -g redis_queue "redis://redis-queue:6379";
+        bench set-config -g redis_socketio "redis://redis-queue:6379";
+        bench set-config -gp socketio_port 9000;
+
+  create-site:
+    <<: *erp
+    restart: "no"
+    profiles: [setup]
+    entrypoint: ["bash", "-c"]
+    environment:
+      SITE_NAME: ${SITE_NAME:?set SITE_NAME in .env}
+      DB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env}
+    command:
+      - >
+        bench new-site "$$SITE_NAME" --mariadb-user-host-login-scope="%"
+        --db-root-password "$$DB_ROOT_PASSWORD" --admin-password "$$ADMIN_PASSWORD"
+        --install-app erpnext --install-app hrms --install-app raven --install-app its_erp
+        --set-default &&
+        bench --site "$$SITE_NAME" enable-scheduler &&
+        bench --site "$$SITE_NAME" set-config host_name "https://$$SITE_NAME"
+
+  migrate:
+    <<: *erp
+    restart: "no"
+    profiles: [setup]
+    entrypoint: ["bash", "-c"]
+    command: ["bench --site all migrate"]
+
+  backend:
+    <<: *erp
+
+  frontend:
+    <<: *erp
+    command: ["nginx-entrypoint.sh"]
+    environment:
+      BACKEND: backend:8000
+      SOCKETIO: websocket:9000
+      FRAPPE_SITE_NAME_HEADER: ${SITE_NAME:-erp.itsystems.lan}
+      UPSTREAM_REAL_IP_ADDRESS: 0.0.0.0/0
+      UPSTREAM_REAL_IP_HEADER: X-Forwarded-For
+      CLIENT_MAX_BODY_SIZE: 50m
+    depends_on:
+      backend:
+        condition: service_started
+      websocket:
+        condition: service_started
+
+  websocket:
+    <<: *erp
+    command: ["node", "/home/frappe/frappe-bench/apps/frappe/socketio.js"]
+
+  queue-short:
+    <<: *erp
+    command: ["bench", "worker", "--queue", "short,default"]
+
+  queue-long:
+    <<: *erp
+    command: ["bench", "worker", "--queue", "long,default,short"]
+
+  scheduler:
+    <<: *erp
+    command: ["bench", "schedule"]
+
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --skip-character-set-client-handshake
+      - --skip-innodb-read-only-compressed
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in .env}
+      MARIADB_AUTO_UPGRADE: "1"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      retries: 10
+    volumes: [db-data:/var/lib/mysql]
+    networks: [erp]
+
+  redis-cache:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    networks: [erp]
+
+  redis-queue:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    volumes: [redis-queue-data:/data]
+    networks: [erp]
+
+  caddy:
+    image: caddy:2.9-alpine
+    restart: unless-stopped
+    ports: ["443:443", "80:80"]
+    environment:
+      ERP_HOSTNAME: ${ERP_HOSTNAME:?set ERP_HOSTNAME in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on: [frontend]
+    networks: [erp]
+
+volumes:
+  sites:
+  logs:
+  db-data:
+  redis-queue-data:
+  caddy-data:
+  caddy-config:
+
+networks:
+  erp:
