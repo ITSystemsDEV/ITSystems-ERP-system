@@ -47,6 +47,7 @@ services:
       SITE_NAME: ${SITE_NAME:?set SITE_NAME in .env}
       DB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in .env}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env}
+      ERP_HOSTNAME: ${ERP_HOSTNAME:?set ERP_HOSTNAME in .env}
     command:
       - >
         bench new-site "$$SITE_NAME" --mariadb-user-host-login-scope="%"
@@ -54,7 +55,7 @@ services:
         --install-app erpnext --install-app hrms --install-app raven --install-app its_erp
         --set-default &&
         bench --site "$$SITE_NAME" enable-scheduler &&
-        bench --site "$$SITE_NAME" set-config host_name "https://$$SITE_NAME"
+        bench --site "$$SITE_NAME" set-config host_name "https://$$ERP_HOSTNAME"
 
   migrate:
     <<: *erp
