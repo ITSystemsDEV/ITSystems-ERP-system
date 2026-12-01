@@ -2,6 +2,8 @@
 # Install Caddy's root certificate on company devices once: deploy/RUNBOOK.md §3.
 {
 	admin off
+	# Browsers send no SNI when the address is an IP (test installs), so tell Caddy which certificate to use.
+	default_sni {$ERP_HOSTNAME}
 }
 
 {$ERP_HOSTNAME} {
