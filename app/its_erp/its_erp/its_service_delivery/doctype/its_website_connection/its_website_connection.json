@@ -1,0 +1,124 @@
+{
+ "doctype": "DocType",
+ "name": "ITS Website Connection",
+ "module": "ITS Service Delivery",
+ "issingle": 1,
+ "custom": 0,
+ "editable_grid": 0,
+ "track_changes": 1,
+ "engine": "InnoDB",
+ "description": "Connection to the public website's ERP pull API (docs/08-website-integration.md).",
+ "field_order": [
+  "enabled",
+  "base_url",
+  "api_token",
+  "column_break_cfg",
+  "page_size",
+  "help_html",
+  "status_section",
+  "last_success_at",
+  "last_attempt_at",
+  "next_attempt_at",
+  "column_break_status",
+  "consecutive_failures",
+  "last_error"
+ ],
+ "fields": [
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled",
+   "default": "0",
+   "description": "Pull new website requests every minute and create Issues."
+  },
+  {
+   "fieldname": "base_url",
+   "fieldtype": "Data",
+   "label": "Website URL",
+   "options": "URL",
+   "mandatory_depends_on": "enabled",
+   "description": "For example https://itsystems-eg.com (no trailing slash)."
+  },
+  {
+   "fieldname": "api_token",
+   "fieldtype": "Password",
+   "label": "API token",
+   "length": 255,
+   "mandatory_depends_on": "enabled",
+   "description": "The same value as the website's ERP_PULL_TOKEN secret."
+  },
+  {
+   "fieldname": "column_break_cfg",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "page_size",
+   "fieldtype": "Int",
+   "label": "Leads per request",
+   "default": "50",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "help_html",
+   "fieldtype": "HTML",
+   "options": "<p class=\"text-muted small\">Rotate the token every 90 days and when staff leave: set the new secret on the website first, then paste it here.</p>"
+  },
+  {
+   "fieldname": "status_section",
+   "fieldtype": "Section Break",
+   "label": "Status"
+  },
+  {
+   "fieldname": "last_success_at",
+   "fieldtype": "Datetime",
+   "label": "Last success",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_attempt_at",
+   "fieldtype": "Datetime",
+   "label": "Last attempt",
+   "read_only": 1
+  },
+  {
+   "fieldname": "next_attempt_at",
+   "fieldtype": "Datetime",
+   "label": "Next attempt not before",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_status",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "consecutive_failures",
+   "fieldtype": "Int",
+   "label": "Consecutive failures",
+   "read_only": 1,
+   "default": "0"
+  },
+  {
+   "fieldname": "last_error",
+   "fieldtype": "Small Text",
+   "label": "Last error",
+   "read_only": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 0,
+   "report": 0,
+   "export": 0,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

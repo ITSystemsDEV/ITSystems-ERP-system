@@ -39,9 +39,16 @@ doc_events = {
 # Scheduled jobs
 # ---------------------------------------------------------------------------
 scheduler_events = {
+	"cron": {
+		# Website requests → Issues (ADR-007). Skips itself when disabled or backing off.
+		"* * * * *": ["its_erp.its_service_delivery.services.web_intake.scheduled_pull"],
+	},
 	# "daily": ["its_erp.its_service_delivery.services.renewals.send_renewal_alerts"],
 	# "hourly": ["its_erp.its_connect.services.membership.reconcile_all"],
 }
+
+# Log Settings clears old intake logs (days).
+default_log_clearing_doctypes = {"ITS Web Intake Log": 30}
 
 # ---------------------------------------------------------------------------
 # Record-level permissions (docs/05-roles-permissions.md §3)
