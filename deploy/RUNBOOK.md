@@ -82,6 +82,8 @@ cd deploy && docker compose up -d --renew-anon-volumes && docker compose --profi
 
 `--renew-anon-volumes` matters: each Frappe container keeps `sites/assets` in an anonymous volume, and a plain `up -d` carries the old one over, so new CSS and JavaScript bundles from the image would not be served. Renewing it copies the new image's assets; no data lives there.
 
+**Restarting one service:** after `docker compose restart backend` (or `websocket`), also restart `frontend`. Its nginx looks up the backend's address once at start, so it returns 502 Bad Gateway until it is restarted.
+
 **Rollback:** set `ERP_IMAGE_TAG` back to the previous tag, `docker compose up -d --renew-anon-volumes`; if the migration changed data, restore the pre-upgrade backup (§8).
 
 ## 7. Everyday checks
