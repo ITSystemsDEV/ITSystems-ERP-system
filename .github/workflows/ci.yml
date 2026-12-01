@@ -103,7 +103,13 @@ jobs:
           bench get-app --skip-assets --branch "$RAVEN_BRANCH" raven https://github.com/The-Commit-Company/raven
           cp -r "$GITHUB_WORKSPACE/app/its_erp" apps/its_erp
           ./env/bin/pip install -e apps/its_erp
-          echo its_erp >> sites/apps.txt
+          # Write apps.txt explicitly (bench may leave it without a final newline), in install order,
+          # and fail clearly if an app did not download.
+          for app in frappe erpnext hrms raven its_erp; do
+            test -d "apps/$app" || { echo "::error::apps/$app is missing (get-app failed?)"; exit 1; }
+          done
+          printf '%s\n' frappe erpnext hrms raven its_erp > sites/apps.txt
+          cat sites/apps.txt
       - name: Site
         working-directory: /home/runner/frappe-bench
         run: |
