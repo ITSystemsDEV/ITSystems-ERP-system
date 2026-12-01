@@ -58,16 +58,18 @@ that no renewal is missed.
 
 Later steps: acceptance criteria are in `04-screens.md` (§2 Home, §3 Approvals, §4 Connect, §5 Desk forms).
 
-## 4. Versions in use (Claude Code fills this in at Step 0)
+## 4. Versions in use
+
+Confirmed 2026-12-01 by the CI integration job (`.github/workflows/ci.yml`): the bench installs every app below and `its_erp` tests pass. Pin exact commits or tags before go-live.
 
 | Component | Branch / version |
 | --- | --- |
-| frappe | |
-| erpnext | |
-| hrms | |
-| raven | |
-| frappe-ui | |
-| Node / Python / MariaDB / Redis | |
+| frappe | `version-16` branch |
+| erpnext | `version-16` branch |
+| hrms | `version-16` branch |
+| raven | `main` branch |
+| frappe-ui | _set in Step 3 (portal)_ |
+| Node / Python / MariaDB / Redis | Node 24 · Python 3.14 · MariaDB 11.4 · Redis 7.4 |
 
 ## 5. Open questions — do not guess
 
