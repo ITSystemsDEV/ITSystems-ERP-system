@@ -4,6 +4,20 @@ Build in this order. Each step ends with the definition of done in `CLAUDE.md`: 
 works, tests pass (including negative permission tests), English and Arabic checked, fixtures
 exported, docs updated.
 
+## 0. Status (2026-12-01)
+
+| Step | State |
+| --- | --- |
+| 0 Foundation | Done: image (Frappe / ERPNext / HRMS v16, Raven, its_erp), CI with a bench job, test install on the dev PC (`deploy/RUNBOOK.md`) |
+| 1 Roles & seed | Done: ITS roles, Issue DocPerms, field engineers see assigned tickets only, fictional demo users (`setup/demo.py`); checked on two PCs |
+| Website intake (docs/08) | Done: staging website connected; requests arrive as Issues within a minute |
+| Desk branding (ADR-002 light layer) | Done: IT Systems tile, home workspace and sidebar, fonts, teal accent, logos (`03-design-system.md` §1.1) |
+| 2 Service delivery | Not started |
+| **3 Portal shell → next** | Not started. The designed screens (`design/prototype/*.dc.html`) are this portal at `/its`, not the Desk |
+| 4–8 | Not started |
+
+Open follow-ups: Arabic translations for the new Desk labels; dark-mode surfaces in the website navy; website Google / Microsoft sign-in so `its_email_verified` can be true.
+
 ## 1. Scope groups
 
 | Group | Scope | Gate |

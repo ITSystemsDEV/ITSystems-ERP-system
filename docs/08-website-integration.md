@@ -104,6 +104,10 @@ Without the secret the API answers 404, so it is off by default.
 
 Desk → **ITS Website Connection**: Website URL, API token (same value), Enabled. Use **Pull now** to test; results appear in **ITS Web Intake Log** (only runs that fetched something or failed are logged; kept 30 days).
 
+### One command (machine with wrangler and docker access to the ERP)
+
+`python deploy/connect-website.py --web-dir <ITSystems-Website/apps/web> --env staging --url <website URL>` makes a new token, saves it on the website and in the ERP, enables the connection and runs one pull. The token is never printed. Used on 2026-12-01 to connect the test ERP to staging.
+
 ### Rotation (every 90 days, and when an admin leaves)
 
 1. Generate a new token. 2. `wrangler secret put ERP_PULL_TOKEN --env production` (the old token stops working). 3. Paste it into ITS Website Connection and enable it again if a 401 disabled it. Requests that arrive in between simply wait in D1.

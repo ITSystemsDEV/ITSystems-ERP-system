@@ -1,4 +1,4 @@
-> **Start here (2026-12-01):** [`docs/00-technical-plan.md`](docs/00-technical-plan.md) is the technical plan (LAN deployment, website intake, identity). Website intake: [`docs/08-website-integration.md`](docs/08-website-integration.md). Server install: [`deploy/RUNBOOK.md`](deploy/RUNBOOK.md).
+> **Start here (2026-12-01):** [`docs/00-technical-plan.md`](docs/00-technical-plan.md) is the technical plan (LAN deployment, website intake, identity). Website intake: [`docs/08-website-integration.md`](docs/08-website-integration.md). Server install: [`deploy/RUNBOOK.md`](deploy/RUNBOOK.md). Progress: [`docs/06-build-order.md`](docs/06-build-order.md) §0 (steps 0–1, website intake and Desk branding done; next: the portal, step 3).
 
 # ITSystems ERP — Engineering Handoff Pack
 

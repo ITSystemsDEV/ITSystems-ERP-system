@@ -96,6 +96,14 @@ cd deploy && docker compose up -d --renew-anon-volumes && docker compose --profi
 | Website intake | Desk → ITS Website Connection (Status) and ITS Web Intake Log |
 | Disk | `df -h /var/lib/docker /srv/backups` (alert above 80 %) |
 
+**Known problems**
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| 502 Bad Gateway after restarting `backend` | nginx in `frontend` kept the old backend address | `docker compose restart frontend` |
+| "Last attempt" on ITS Website Connection stops moving; scheduled jobs stall | The host clock jumped forward, so `Scheduled Job Type.last_execution` is in the future | Fix the clock (NTP), then set those `last_execution` values to now, or wait until that time passes |
+| Login or setup wizard times out on a slow disk | Cold caches | Already tuned: MariaDB table caches, 300 s request timeout (compose.yaml) |
+
 ## 8. Disaster recovery (target: back in four hours)
 
 1. Prepare a replacement machine with §1 and §2 up to `docker compose up -d` (skip `create-site`).
