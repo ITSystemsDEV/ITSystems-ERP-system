@@ -27,15 +27,12 @@ def make_user(email, roles):
 
 
 class TestTicketPermissions(BaseTestCase):
-	@classmethod
-	def setUpClass(cls):
-		super().setUpClass()
+	def setUp(self):
+		frappe.set_user("Administrator")
+		# Created per test: tearDown rolls back, which would also remove users made once per class.
 		make_user(ENGINEER, [ITS_FIELD_ENGINEER])
 		make_user(AGENT, [ITS_HELPDESK_AGENT])
 		make_user(NOBODY, ["Employee"] if frappe.db.exists("Role", "Employee") else [])
-
-	def setUp(self):
-		frappe.set_user("Administrator")
 		self.mine = frappe.get_doc({"doctype": "Issue", "subject": "perm test: assigned"}).insert()
 		self.other = frappe.get_doc({"doctype": "Issue", "subject": "perm test: not assigned"}).insert()
 		from frappe.desk.form.assign_to import add
