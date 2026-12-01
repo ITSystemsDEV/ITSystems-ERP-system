@@ -1,0 +1,7 @@
+# The image build (deploy/Containerfile) only needs these two paths.
+*
+!deploy/apps.json
+!app/its_erp/**
+**/__pycache__
+**/*.pyc
+**/node_modules
