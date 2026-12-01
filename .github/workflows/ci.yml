@@ -1,0 +1,116 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Frappe v16 toolchain. Confirm against Frappe's v16 release notes and record in docs/06 §4.
+  PYTHON_VERSION: "3.14"
+  NODE_VERSION: "24"
+  FRAPPE_BRANCH: version-16
+  ERPNEXT_BRANCH: version-16
+  HRMS_BRANCH: version-16
+  RAVEN_BRANCH: main
+
+jobs:
+  quality:
+    name: Lint + unit tests (no bench)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install ruff
+      - name: Ruff
+        working-directory: app/its_erp
+        run: ruff check . && ruff format --check .
+      - name: Intake contract + client tests
+        run: python -m unittest discover -s app/its_erp -p "test_web_intake_contract.py" -t app/its_erp -v
+      - name: Compose file is valid
+        working-directory: deploy
+        run: |
+          cp env.example .env
+          sed -i 's/^DB_ROOT_PASSWORD=.*/DB_ROOT_PASSWORD=ci/; s/^ADMIN_PASSWORD=.*/ADMIN_PASSWORD=ci/' .env
+          docker compose config --quiet
+          docker compose --profile setup config --quiet
+      - name: Secret scan (gitleaks)
+        run: |
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.28.0 \
+            dir /repo --redact --verbose --exit-code 1
+
+  bench:
+    name: Frappe integration tests
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: root
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=3s --health-retries=20
+      redis-cache:
+        image: redis:7.4-alpine
+        ports: ["13000:6379"]
+      redis-queue:
+        image: redis:7.4-alpine
+        ports: ["11000:6379"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: System packages
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq mariadb-client libmariadb-dev pkg-config
+          npm install -g yarn
+      - name: Database character set
+        run: |
+          mariadb --host 127.0.0.1 --port 3306 -u root -proot -e \
+            "SET GLOBAL character_set_server = 'utf8mb4'; SET GLOBAL collation_server = 'utf8mb4_unicode_ci';"
+      - name: Bench
+        run: |
+          pip install frappe-bench
+          bench init --skip-redis-config-generation --skip-assets --python "$(which python)" \
+            --frappe-branch "$FRAPPE_BRANCH" ~/frappe-bench
+          cd ~/frappe-bench
+          bench set-config -g db_host 127.0.0.1
+          bench set-config -g redis_cache redis://127.0.0.1:13000
+          bench set-config -g redis_queue redis://127.0.0.1:11000
+          bench set-config -g redis_socketio redis://127.0.0.1:11000
+      - name: Apps
+        working-directory: /home/runner/frappe-bench
+        run: |
+          bench get-app --skip-assets --branch "$ERPNEXT_BRANCH" erpnext https://github.com/frappe/erpnext
+          bench get-app --skip-assets --branch "$HRMS_BRANCH" hrms https://github.com/frappe/hrms
+          bench get-app --skip-assets --branch "$RAVEN_BRANCH" raven https://github.com/The-Commit-Company/raven
+          cp -r "$GITHUB_WORKSPACE/app/its_erp" apps/its_erp
+          ./env/bin/pip install -e apps/its_erp
+          echo its_erp >> sites/apps.txt
+      - name: Site
+        working-directory: /home/runner/frappe-bench
+        run: |
+          bench new-site test.localhost --db-root-password root --admin-password admin \
+            --mariadb-user-host-login-scope="%" \
+            --install-app erpnext --install-app hrms --install-app raven --install-app its_erp
+          bench --site test.localhost set-config allow_tests true
+      - name: Tests
+        working-directory: /home/runner/frappe-bench
+        run: bench --site test.localhost run-tests --app its_erp
