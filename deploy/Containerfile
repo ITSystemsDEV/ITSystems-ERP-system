@@ -2,8 +2,12 @@
 # Follows frappe_docker's "layered" image: build the bench in frappe/build, run it on frappe/base.
 # Build from the repository root:  bash deploy/build-image.sh
 ARG FRAPPE_BRANCH=version-16
+# Base images pinned by digest: Frappe republishes version-16 often, and a new base image
+# invalidates the whole build cache (hours on a slow disk). Bump both together, on purpose.
+ARG BUILD_IMAGE=frappe/build:version-16@sha256:9aa874e2235c03795928f21afbbfc81825066564eb07892f96be5c27532cfed8
+ARG BASE_IMAGE=frappe/base:version-16@sha256:e87480892fbf058f4b7703eb56ead821f7cb3d81345b0881301c8701ec97ad27
 
-FROM frappe/build:${FRAPPE_BRANCH} AS builder
+FROM ${BUILD_IMAGE} AS builder
 ARG FRAPPE_BRANCH
 ARG FRAPPE_PATH=https://github.com/frappe/frappe
 USER frappe
@@ -29,7 +33,7 @@ RUN ./env/bin/pip install --no-cache-dir -e apps/its_erp \
  && find apps -path apps/frappe -prune -o -type d -name node_modules -prune -exec rm -rf {} + \
  && rm -rf /home/frappe/.cache
 
-FROM frappe/base:${FRAPPE_BRANCH} AS backend
+FROM ${BASE_IMAGE} AS backend
 USER frappe
 COPY --from=builder --chown=frappe:frappe /home/frappe/frappe-bench /home/frappe/frappe-bench
 WORKDIR /home/frappe/frappe-bench
