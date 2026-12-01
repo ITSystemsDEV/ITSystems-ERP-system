@@ -5,6 +5,33 @@ app_description = "Internal ERP for IT Systems Egypt"
 app_email = "erp-dev@example.com"
 app_license = "Proprietary"
 
+# ---------------------------------------------------------------------------
+# Identity (ADR-008, docs/03-design-system.md). Site settings: its_erp.setup.branding
+# ---------------------------------------------------------------------------
+app_home = "/desk/it-systems"
+app_logo_url = "/assets/its_erp/images/its-app-icon.png"
+
+add_to_apps_screen = [
+	{
+		"name": app_name,
+		"logo": "/assets/its_erp/images/its-app-icon.png",
+		"title": "IT Systems",
+		"route": app_home,
+		"has_permission": "its_erp.its_core.branding.has_app_permission",
+		"sequence_id": 0,
+	}
+]
+
+# Plain files, not bundles: the assets volume keeps old bundle manifests across image updates,
+# while /assets/its_erp links straight into the image (deploy/RUNBOOK.md, "Update").
+app_include_css = ["/assets/its_erp/css/its_brand.css"]
+web_include_css = ["/assets/its_erp/css/its_brand.css"]
+
+website_context = {
+	"favicon": "/assets/its_erp/images/its-favicon.png",
+	"splash_image": "/assets/its_erp/images/its-app-icon.png",
+}
+
 # Installed before its_erp; install-app fails clearly if one is missing.
 required_apps = ["erpnext", "hrms", "raven"]
 
@@ -64,6 +91,3 @@ has_permission = {
 # Portal SPA at /its (docs/02-architecture.md §8) — enabled in Step 3
 # ---------------------------------------------------------------------------
 # website_route_rules = [{"from_route": "/its/<path:app_path>", "to_route": "its"}]
-
-# Light Desk branding only (ADR-002)
-# app_include_css = "/assets/its_erp/css/desk_brand.css"

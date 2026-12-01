@@ -1,0 +1,109 @@
+{
+ "app": "its_erp",
+ "charts": [
+  {
+   "chart_name": "Issues Opened",
+   "label": "Issues Opened"
+  }
+ ],
+ "content": "[{\"id\": \"itshdr0001\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Service desk</b></span>\", \"col\": 12}}, {\"id\": \"itsnum0000\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Open Issues\", \"col\": 4}}, {\"id\": \"itsnum0001\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Overdue Issues\", \"col\": 4}}, {\"id\": \"itsnum0002\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Resolved Issues\", \"col\": 4}}, {\"id\": \"itshdr0002\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Quick access</b></span>\", \"col\": 12}}, {\"id\": \"itssc00000\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Open tickets\", \"col\": 3}}, {\"id\": \"itssc00001\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Website requests\", \"col\": 3}}, {\"id\": \"itssc00002\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"New ticket\", \"col\": 3}}, {\"id\": \"itssc00003\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Field visits\", \"col\": 3}}, {\"id\": \"itssc00004\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Customers\", \"col\": 3}}, {\"id\": \"itssc00005\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Team chat\", \"col\": 3}}, {\"id\": \"itschart00\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Issues Opened\", \"col\": 12}}, {\"id\": \"itshdr0003\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Website intake</b></span>\", \"col\": 12}}, {\"id\": \"itssc00006\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Website connection\", \"col\": 3}}, {\"id\": \"itssc00007\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Intake log\", \"col\": 3}}]",
+ "creation": "2026-12-01 16:00:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "mountain",
+ "idx": 0,
+ "is_hidden": 0,
+ "label": "IT Systems",
+ "links": [],
+ "modified": "2026-12-01 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "ITS Core",
+ "name": "IT Systems",
+ "number_cards": [
+  {
+   "label": "Open Issues",
+   "number_card_name": "Open Issues"
+  },
+  {
+   "label": "Overdue Issues",
+   "number_card_name": "Overdue Issues"
+  },
+  {
+   "label": "Resolved Issues",
+   "number_card_name": "Resolved Issues"
+  }
+ ],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "restrict_to_domain": "",
+ "roles": [],
+ "sequence_id": 0.0,
+ "shortcuts": [
+  {
+   "color": "Cyan",
+   "doc_view": "List",
+   "format": "{} open",
+   "label": "Open tickets",
+   "link_to": "Issue",
+   "stats_filter": "{\"status\": \"Open\"}",
+   "type": "DocType"
+  },
+  {
+   "color": "Cyan",
+   "doc_view": "List",
+   "format": "{} open",
+   "label": "Website requests",
+   "link_to": "Issue",
+   "stats_filter": "{\"its_web_ref\": [\"is\", \"set\"], \"status\": \"Open\"}",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "New",
+   "label": "New ticket",
+   "link_to": "Issue",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Field visits",
+   "link_to": "Maintenance Visit",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Customers",
+   "link_to": "Customer",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "label": "Team chat",
+   "type": "URL",
+   "url": "/raven"
+  },
+  {
+   "color": "Grey",
+   "label": "Website connection",
+   "link_to": "ITS Website Connection",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Intake log",
+   "link_to": "ITS Web Intake Log",
+   "type": "DocType"
+  }
+ ],
+ "standard": 1,
+ "title": "IT Systems",
+ "type": "Workspace"
+}

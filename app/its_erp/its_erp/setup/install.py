@@ -7,6 +7,7 @@ never in manual clicks.
 
 import frappe
 
+from its_erp.setup.branding import ensure_branding
 from its_erp.setup.roles import ensure_roles
 from its_erp.setup.web_intake import ensure_web_intake_setup
 
@@ -31,4 +32,5 @@ def _ensure_setup():
 	"""
 	ensure_roles()
 	ensure_web_intake_setup()
+	ensure_branding()
 	frappe.logger("its_erp").info("its_erp setup check complete")
