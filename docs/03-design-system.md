@@ -17,6 +17,19 @@ Implement once as CSS variables + a Tailwind theme + a small component library i
 - Tone: calm, corporate, flat. One accent. No gradients, no decorative glows, no emoji.
 - What differs from the website: the website is dark-first and expressive (hero gradients, glow); the ERP is light-first and quiet, so data reads first.
 
+### 1.1 In the Frappe desk (built 2026-12-01)
+
+The desk keeps Frappe's layouts (ADR-002) and takes the identity through a small layer in `its_erp`:
+
+| What | Where |
+| --- | --- |
+| Apps-screen tile "IT Systems" → `/desk/it-systems` (ITS roles and System Manager) | `hooks.py` `add_to_apps_screen`, `its_core/branding.py` |
+| Home page: ticket counts, quick access, website intake | `its_core/workspace/it_systems/`, sidebar in `its_core/sidebar/it_systems/` |
+| Manrope / Cairo / IBM Plex Mono, teal primary buttons, focus ring, Cairo first in Arabic | `public/css/its_brand.css` (desk and login) |
+| Name "IT Systems ERP", wordmark on login, square mark on the apps screen, favicon, default app | `setup/branding.py`, applied on every migrate only while a setting is still at a Frappe default |
+
+Not yet: dark-mode surfaces in the website's navy (dark mode uses Frappe's greys with the cyan accent) and Arabic translations of the new labels.
+
 ## 2. Token architecture (two layers)
 
 1. **Core palette** — raw ramps, never used directly in components.

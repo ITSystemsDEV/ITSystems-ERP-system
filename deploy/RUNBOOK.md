@@ -77,10 +77,12 @@ cd /opt/its-erp && git pull
 bash deploy/build-image.sh                 # prints the new tag
 sudo /opt/its-erp/deploy/backup.sh         # backup before every upgrade
 sed -i "s/^ERP_IMAGE_TAG=.*/ERP_IMAGE_TAG=<new tag>/" deploy/.env
-cd deploy && docker compose up -d && docker compose --profile setup run --rm migrate
+cd deploy && docker compose up -d --renew-anon-volumes && docker compose --profile setup run --rm migrate
 ```
 
-**Rollback:** set `ERP_IMAGE_TAG` back to the previous tag, `docker compose up -d`; if the migration changed data, restore the pre-upgrade backup (§8).
+`--renew-anon-volumes` matters: each Frappe container keeps `sites/assets` in an anonymous volume, and a plain `up -d` carries the old one over, so new CSS and JavaScript bundles from the image would not be served. Renewing it copies the new image's assets; no data lives there.
+
+**Rollback:** set `ERP_IMAGE_TAG` back to the previous tag, `docker compose up -d --renew-anon-volumes`; if the migration changed data, restore the pre-upgrade backup (§8).
 
 ## 7. Everyday checks
 
