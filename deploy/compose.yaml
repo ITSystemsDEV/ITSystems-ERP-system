@@ -113,7 +113,10 @@ services:
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 10s
-      retries: 10
+      retries: 30
+      # The first start initialises the data files, which takes minutes on slow disks.
+      start_period: 10m
+      start_interval: 10s
     volumes: [db-data:/var/lib/mysql]
     networks: [erp]
 
