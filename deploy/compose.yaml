@@ -107,6 +107,12 @@ services:
       - --collation-server=utf8mb4_unicode_ci
       - --skip-character-set-client-handshake
       - --skip-innodb-read-only-compressed
+      # ERPNext + HRMS + Raven create ~1000 tables. With the default cache of 400 definitions, the
+      # row-count query Frappe runs at every login re-reads table files from disk and can exceed
+      # the 120 s request timeout on slow disks.
+      - --table-definition-cache=2000
+      - --table-open-cache=2000
+      - --innodb-buffer-pool-size=512M
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in .env}
       MARIADB_AUTO_UPGRADE: "1"
