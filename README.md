@@ -1,3 +1,5 @@
+> **Start here (2026-12-01):** [`docs/00-technical-plan.md`](docs/00-technical-plan.md) is the technical plan (LAN deployment, website intake, identity). Website intake: [`docs/08-website-integration.md`](docs/08-website-integration.md). Server install: [`deploy/RUNBOOK.md`](deploy/RUNBOOK.md).
+
 # ITSystems ERP — Engineering Handoff Pack
 
 Everything needed to build the ITSystems ERP with **Claude Code**: the specification, the

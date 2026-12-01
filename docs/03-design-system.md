@@ -4,6 +4,7 @@
 | --- | --- |
 | **Identity** | The ITSystems website identity (logo, Manrope/Cairo, navy + teal), tuned for a daily work tool: light by default, denser, calmer. ADR-008 |
 | **Rules** | Token architecture, spacing, radius, states and motion follow the `ai-design-skills` rules (MIT). Exceptions are listed in §11 |
+| **Screens** | Claude Design canvas https://claude.ai/artifact/WtqbAVqE2rGKja7UD2vTNU: Home (EN light), Home (AR dark, RTL), website ticket, token sheet |
 | **Layouts** | Screen layouts and flows stay as in `design/prototype/*.dc.html` and `04-screens.md`; only the visual layer changes |
 | **Supersedes** | The handoff's Inter / `#002850` palette. Status colours are kept unchanged |
 

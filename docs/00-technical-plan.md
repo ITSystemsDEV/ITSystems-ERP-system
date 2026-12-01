@@ -225,7 +225,7 @@ The ERP is recognisably the same company as the website, tuned for long working 
 
 **Exceptions, on purpose:** Arabic uses Cairo with `dir="rtl"` and logical properties (the skills don't cover RTL); identifiers such as `ISS-2026-00042` keep their hyphens; dark mode keeps the website's navy blacks for brand continuity instead of the skills' neutral greys; 44 px targets apply to the mobile layouts.
 
-Tokens: `docs/03-design-system.md` (updated) and the Claude Design file for the Phase 1 screens.
+Tokens: `docs/03-design-system.md` (updated). Screens (Home in English/light and Arabic/dark RTL, website ticket, token sheet): Claude Design canvas https://claude.ai/artifact/WtqbAVqE2rGKja7UD2vTNU (private; share it from its Share menu).
 
 ---
 
