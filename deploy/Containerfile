@@ -16,13 +16,18 @@ RUN bench init \
       /home/frappe/frappe-bench
 WORKDIR /home/frappe/frappe-bench
 # Our app is copied, not cloned: it lives in this repository under app/its_erp.
+# After building assets, drop git history, the build-only JavaScript packages of the other apps
+# (their assets are already built; Frappe's own stay for the realtime service) and download caches.
+# This keeps the image small and the copy into the final stage fast.
 COPY --chown=frappe:frappe app/its_erp apps/its_erp
 RUN ./env/bin/pip install --no-cache-dir -e apps/its_erp \
  && for app in frappe erpnext hrms raven its_erp; do test -d "apps/$app" || exit 1; done \
  && printf '%s\n' frappe erpnext hrms raven its_erp > sites/apps.txt \
  && bench build --app its_erp \
  && echo "{}" > sites/common_site_config.json \
- && find apps -mindepth 1 -path "*/.git" -prune -exec rm -rf {} +
+ && find apps -mindepth 1 -path "*/.git" -prune -exec rm -rf {} + \
+ && find apps -path apps/frappe -prune -o -type d -name node_modules -prune -exec rm -rf {} + \
+ && rm -rf /home/frappe/.cache
 
 FROM frappe/base:${FRAPPE_BRANCH} AS backend
 USER frappe
