@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap">
+<style>
+body{margin:0;background:#F4F6FA}
+a{color:#2F5E99}a:hover{color:#002850}
+.nav{display:block;padding:8px 12px;border-radius:8px;color:#14213D;text-decoration:none;font-size:14px}
+.nav:hover{background:#EEF3FA;color:#002850}
+.nav.active{background:#DCE7F5;color:#002850;font-weight:600}
+.kpi-blue{color:#2F5E99}.kpi-red{color:#B42318}.kpi-amber{color:#8A5300}.kpi-orange{color:#B4480F}.kpi-navy{color:#002850}
+.panel{background:#FFFFFF;border:1px solid #DCE3EC;border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #EEF1F5;font-size:14px}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.tag-amber{background:#FFF3DC;color:#8A5300}.tag-blue{background:#DCE7F5;color:#002850}
+</style>
+</helmet>
+<div dir="{{dir}}" style="font-family: Inter, 'Noto Sans Arabic', system-ui, sans-serif; color: #14213D; background: #F4F6FA; min-height: 100vh">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 12px 24px; background: #FFFFFF; border-bottom: 1px solid #DCE3EC">
+<a href="Main.dc.html" style="display: flex; align-items: center"><img src="/_blob/c2523e56bcfde83988541ad585aa12f1" alt="ITSystems home" style="height: 40px; width: auto"></a>
+<label for="search" style="position: absolute; width: 1px; height: 1px; overflow: hidden">{{t.search}}</label>
+<input id="search" type="search" placeholder="{{t.search}}" style="flex: 1 1 260px; max-width: 420px; height: 40px; padding: 0 14px; border: 1px solid #C9D3E0; border-radius: 20px; font: inherit; font-size: 14px; background: #F8FAFC">
+<span class="tag" style="background: #F4F6FA; color: #3D4A5C; border: 1px solid #DCE3EC">{{t.sample}}</span>
+<div style="display: flex; align-items: center; gap: 8px; margin-inline-start: auto">
+<label for="role" style="font-size: 13px; color: #5B6577">{{t.viewAs}}</label>
+<select id="role" value="{{role}}" onChange="{{onRole}}" style="height: 40px; padding: 0 10px; border: 1px solid #C9D3E0; border-radius: 8px; font: inherit; font-size: 14px; background: #FFFFFF; color: #14213D">
+<sc-for list="{{roles}}" as="r" hint-placeholder-count="8">
+<option value="{{r.key}}">{{r.label}}</option>
+</sc-for>
+</select>
+<button onClick="{{toggleLang}}" style="height: 40px; min-width: 72px; padding: 0 14px; border: 1px solid #4070A8; border-radius: 8px; background: #FFFFFF; color: #002850; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{t.langBtn}}</button>
+<a href="Connect.dc.html" aria-label="{{t.chat}}" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; color: #002850">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+</a>
+<button aria-label="{{t.notifications}}" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: none; background: none; color: #002850; cursor: pointer">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 16V11a6 6 0 1 0-12 0v5l-2 2h16z"/><path d="M10 21h4"/></svg>
+</button>
+</div>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; padding: 24px; max-width: 1440px; margin: 0 auto; box-sizing: border-box">
+
+<nav aria-label="{{t.menu}}" style="flex: 1 1 220px; max-width: 260px; display: flex; flex-direction: column; gap: 18px">
+<sc-for list="{{nav}}" as="g" hint-placeholder-count="5">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h3 style="margin: 0 0 4px; padding: 0 12px; font-size: 12px; font-weight: 600; color: #5B6577; text-transform: uppercase; letter-spacing: 0.04em">{{g.label}}</h3>
+<sc-for list="{{g.items}}" as="item" hint-placeholder-count="3">
+<a class="{{item.cls}}" href="{{item.href}}">{{item.label}}</a>
+</sc-for>
+</div>
+</sc-for>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 700; color: #002850">{{t.greeting}}</h1>
+<p style="margin: 0; font-size: 15px; color: #5B6577">{{subtitle}}</p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px">
+<sc-for list="{{kpis}}" as="k" hint-placeholder-count="6">
+<div style="background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13px; color: #5B6577">{{k.label}}</span>
+<span class="{{k.cls}}" style="font-size: 34px; font-weight: 700; line-height: 1">{{k.value}}</span>
+</div>
+</sc-for>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px">
+<section class="panel">
+<h2 style="margin: 0; font-size: 16px; font-weight: 700">{{t.pApprovals}}</h2>
+<sc-for list="{{approvals}}" as="a" hint-placeholder-count="3">
+<div class="row"><span>{{a.text}}</span><span class="tag tag-blue">{{a.age}}</span></div>
+</sc-for>
+<a href="Approvals.dc.html" style="font-size: 14px; font-weight: 600; margin-top: auto">{{t.openApprovals}}</a>
+</section>
+<section class="panel">
+<h2 style="margin: 0; font-size: 16px; font-weight: 700">{{t.pExpiring}}</h2>
+<sc-for list="{{expiring}}" as="e" hint-placeholder-count="2">
+<div class="row"><span>{{e.text}}</span><span class="tag tag-amber">{{e.days}}</span></div>
+</sc-for>
+<a href="Main.dc.html" style="font-size: 14px; font-weight: 600; margin-top: auto">{{t.openService}}</a>
+</section>
+<section class="panel">
+<h2 style="margin: 0; font-size: 16px; font-weight: 700">{{t.pChat}}</h2>
+<sc-for list="{{chat}}" as="m" hint-placeholder-count="3">
+<div class="row" style="flex-direction: column; gap: 2px"><span style="font-weight: 600; color: #2F5E99">{{m.channel}}</span><span>{{m.text}}</span></div>
+</sc-for>
+<a href="Connect.dc.html" style="font-size: 14px; font-weight: 600; margin-top: auto">{{t.openChat}}</a>
+</section>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { role: 'ceo', lang: 'en' };
+  }
+  renderVals() {
+    const ar = this.state.lang === 'ar';
+    const L = (en, a) => (ar ? a : en);
+    const role = this.state.role;
+    const roles = [
+      { key: 'ceo', en: 'CEO', ar: 'الرئيس التنفيذي' },
+      { key: 'mgr', en: 'Department manager', ar: 'مدير إدارة' },
+      { key: 'hr', en: 'HR officer', ar: 'أخصائي موارد بشرية' },
+      { key: 'fin', en: 'Finance accountant', ar: 'محاسب' },
+      { key: 'svc', en: 'Service manager', ar: 'مدير الخدمة' },
+      { key: 'agent', en: 'Helpdesk agent', ar: 'موظف مكتب الدعم' },
+      { key: 'eng', en: 'Field engineer', ar: 'مهندس ميداني' },
+      { key: 'emp', en: 'Employee', ar: 'موظف' }
+    ];
+    const roleName = L(roles.find(r => r.key === role).en, roles.find(r => r.key === role).ar);
+    const ALL = ['ceo', 'mgr', 'hr', 'fin', 'svc', 'agent', 'eng', 'emp'];
+    const groups = [
+      { en: 'Overview', ar: 'نظرة عامة', items: [
+        { en: 'Home', ar: 'الرئيسية', href: 'Home.dc.html', roles: ALL, active: true },
+        { en: 'Approvals', ar: 'الموافقات', href: 'Approvals.dc.html', roles: ALL },
+        { en: 'ITS Connect', ar: 'ITS Connect', href: 'Connect.dc.html', roles: ALL }
+      ]},
+      { en: 'Service and IT', ar: 'الخدمة وتقنية المعلومات', items: [
+        { en: 'Service delivery', ar: 'تقديم الخدمة', href: 'Main.dc.html', roles: ['ceo', 'mgr', 'svc', 'agent', 'eng'] },
+        { en: 'IT support', ar: 'الدعم الفني', href: 'Main.dc.html', roles: ['ceo', 'mgr', 'hr', 'svc', 'agent', 'emp'] }
+      ]},
+      { en: 'People', ar: 'الموظفون', items: [
+        { en: 'Human resources', ar: 'الموارد البشرية', href: 'Main.dc.html', roles: ['ceo', 'mgr', 'hr', 'emp'] },
+        { en: 'Outsourcing and staffing', ar: 'التعهيد وتوفير الكوادر', href: 'Main.dc.html', roles: ['ceo', 'mgr', 'hr'] },
+        { en: 'Payroll', ar: 'الرواتب', href: 'Main.dc.html', roles: ['ceo', 'hr', 'fin'] }
+      ]},
+      { en: 'Operations', ar: 'العمليات', items: [
+        { en: 'Procurement', ar: 'المشتريات', href: 'Main.dc.html', roles: ['ceo', 'mgr', 'fin'] },
+        { en: 'Spare parts', ar: 'قطع الغيار', href: 'Main.dc.html', roles: ['ceo', 'mgr', 'svc', 'eng'] },
+        { en: 'Projects', ar: 'المشروعات', href: 'Main.dc.html', roles: ['ceo', 'mgr', 'svc'] }
+      ]},
+      { en: 'Commercial and finance', ar: 'المبيعات والمالية', items: [
+        { en: 'Sales and CRM', ar: 'المبيعات وإدارة العملاء', href: 'Main.dc.html', roles: ['ceo', 'mgr'] },
+        { en: 'Finance', ar: 'المالية', href: 'Main.dc.html', roles: ['ceo', 'fin'] }
+      ]},
+      { en: 'Administration', ar: 'الإدارة', items: [
+        { en: 'Roles and permissions', ar: 'الأدوار والصلاحيات', href: 'Main.dc.html', roles: ['ceo'] }
+      ]}
+    ];
+    const nav = groups.map(g => ({
+      label: L(g.en, g.ar),
+      items: g.items.filter(i => i.roles.includes(role)).map(i => ({ label: L(i.en, i.ar), href: i.href, cls: i.active ? 'nav active' : 'nav' }))
+    })).filter(g => g.items.length > 0);
+    const kpiDefs = [
+      { en: 'Open tickets', ar: 'التذاكر المفتوحة', value: '18', cls: 'kpi-blue', roles: ['ceo', 'mgr', 'svc', 'agent', 'eng'] },
+      { en: 'SLA breaches this month', ar: 'تجاوزات مستوى الخدمة هذا الشهر', value: '3', cls: 'kpi-red', roles: ['ceo', 'mgr', 'svc', 'agent'] },
+      { en: 'Agreements expiring in 60 days', ar: 'اتفاقيات تنتهي خلال 60 يومًا', value: '2', cls: 'kpi-amber', roles: ['ceo', 'mgr', 'svc'] },
+      { en: 'Waiting for your approval', ar: 'بانتظار موافقتك', value: '5', cls: 'kpi-navy', roles: ['ceo', 'mgr', 'hr', 'fin', 'svc'] },
+      { en: 'On leave today', ar: 'في إجازة اليوم', value: '6', cls: 'kpi-orange', roles: ['ceo', 'mgr', 'hr'] },
+      { en: 'Open purchase requests', ar: 'طلبات شراء مفتوحة', value: '4', cls: 'kpi-blue', roles: ['ceo', 'mgr', 'fin'] },
+      { en: 'My open tickets', ar: 'تذاكري المفتوحة', value: '2', cls: 'kpi-blue', roles: ['emp'] },
+      { en: 'My leave balance (days)', ar: 'رصيد إجازاتي (أيام)', value: '14', cls: 'kpi-navy', roles: ['emp', 'eng', 'agent'] }
+    ];
+    const kpis = kpiDefs.filter(k => k.roles.includes(role)).map(k => ({ label: L(k.en, k.ar), value: k.value, cls: k.cls }));
+    return {
+      dir: ar ? 'rtl' : 'ltr',
+      role,
+      roles: roles.map(r => ({ key: r.key, label: L(r.en, r.ar) })),
+      onRole: (e) => this.setState({ role: e.target.value }),
+      toggleLang: () => this.setState({ lang: ar ? 'en' : 'ar' }),
+      subtitle: L('Dashboard for ' + roleName + ' · week of 8 November 2026', 'لوحة متابعة ' + roleName + ' · أسبوع 8 نوفمبر 2026'),
+      t: {
+        search: L('Search or type a command', 'ابحث أو اكتب أمرًا'),
+        sample: L('Sample data', 'بيانات تجريبية'),
+        viewAs: L('View as', 'عرض كـ'),
+        langBtn: L('عربي', 'English'),
+        chat: L('Open ITS Connect chat', 'فتح محادثات ITS Connect'),
+        notifications: L('Notifications', 'الإشعارات'),
+        menu: L('Main menu', 'القائمة الرئيسية'),
+        greeting: L('Good morning', 'صباح الخير'),
+        pApprovals: L('Waiting for your approval', 'بانتظار موافقتك'),
+        pExpiring: L('Agreements expiring soon', 'اتفاقيات تنتهي قريبًا'),
+        pChat: L('Latest in ITS Connect', 'أحدث الرسائل في ITS Connect'),
+        openApprovals: L('Open the approvals inbox →', '← فتح صندوق الموافقات'),
+        openService: L('Open service delivery →', '← فتح تقديم الخدمة'),
+        openChat: L('Open ITS Connect →', '← فتح ITS Connect')
+      },
+      kpis,
+      nav,
+      approvals: [
+        { text: L('Leave request · Mona Adel · 3 days', 'طلب إجازة · منى عادل · 3 أيام'), age: L('today', 'اليوم') },
+        { text: L('Purchase request · 2 server disks · EGP 38,000', 'طلب شراء · قرصان للخادم · 38,000 جنيه'), age: L('1 day', 'يوم') },
+        { text: L('Discount on quotation Q-0112 · 8%', 'خصم على عرض السعر Q-0112 · 8%'), age: L('2 days', 'يومان') }
+      ],
+      expiring: [
+        { text: L('AGR-0003 · Sinai Demo Hospital', 'AGR-0003 · مستشفى سيناء التجريبي'), days: L('41 days', '41 يومًا') },
+        { text: L('AGR-0007 · Delta Demo Bank', 'AGR-0007 · بنك الدلتا التجريبي'), days: L('53 days', '53 يومًا') }
+      ],
+      chat: [
+        { channel: '#service-delivery', text: L('Omar: engineer on site at Delta Demo Bank for ISS-00042', 'عمر: المهندس في موقع بنك الدلتا التجريبي للتذكرة ISS-00042') },
+        { channel: '#announcements', text: L('HR: the new leave policy is published', 'الموارد البشرية: تم نشر سياسة الإجازات الجديدة') },
+        { channel: '#managers', text: L('Monthly SLA review on Sunday at 10:00', 'مراجعة مستوى الخدمة الشهرية يوم الأحد الساعة 10:00') }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

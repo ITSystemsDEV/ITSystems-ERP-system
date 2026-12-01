@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ITS Connect chat</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#F4F6FA}
+a{color:#2F5E99}a:hover{color:#002850}
+.ch{display:flex;align-items:center;gap:8px;width:100%;text-align:left;min-height:36px;padding:6px 10px;border:none;border-radius:8px;background:none;font:inherit;font-size:14px;color:#14213D;cursor:pointer}
+.ch:hover{background:#EEF3FA}
+.ch.on{background:#DCE7F5;color:#002850;font-weight:600}
+.vw{height:36px;padding:0 12px;border-radius:18px;border:1px solid #C9D3E0;background:#FFFFFF;font:inherit;font-size:13px;color:#14213D;cursor:pointer}
+.vw.on{background:#002850;border-color:#002850;color:#FFFFFF;font-weight:600}
+.av{flex:0 0 36px;width:36px;height:36px;border-radius:18px;background:#DCE7F5;color:#002850;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.pill{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #14213D; background: #F4F6FA; min-height: 100vh">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 12px 24px; background: #FFFFFF; border-bottom: 1px solid #DCE3EC">
+<a href="Home.dc.html" style="display: flex; align-items: center"><img src="/_blob/c2523e56bcfde83988541ad585aa12f1" alt="ITSystems home" style="height: 40px; width: auto"></a>
+<span style="font-size: 18px; font-weight: 700; color: #002850">ITS Connect</span>
+<a href="Home.dc.html" style="font-size: 14px; font-weight: 600">← Home</a>
+<div role="group" aria-label="View as" style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<span style="font-size: 13px; color: #5B6577">View as</span>
+<sc-for list="{{viewers}}" as="v" hint-placeholder-count="3">
+<button class="{{v.cls}}" onClick="{{v.pick}}">{{v.label}}</button>
+</sc-for>
+</div>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; gap: 16px; padding: 20px 24px 40px; max-width: 1440px; margin: 0 auto; box-sizing: border-box; align-items: stretch">
+
+<nav aria-label="Channels" style="flex: 1 1 230px; max-width: 280px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px; padding: 14px 10px; display: flex; flex-direction: column; gap: 14px">
+<sc-for list="{{layers}}" as="layer" hint-placeholder-count="6">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h2 style="margin: 0 0 2px; padding: 0 10px; font-size: 12px; font-weight: 600; color: #5B6577; text-transform: uppercase; letter-spacing: 0.04em">{{layer.name}}</h2>
+<sc-for list="{{layer.channels}}" as="c" hint-placeholder-count="2">
+<button class="{{c.cls}}" onClick="{{c.pick}}">
+<sc-if value="{{c.isPrivate}}" hint-placeholder-val="{{ false }}">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-label="Private"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+</sc-if>
+<span>{{c.label}}</span>
+</button>
+</sc-for>
+</div>
+</sc-for>
+</nav>
+
+<main style="flex: 999 1 480px; min-width: 0; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px; display: flex; flex-direction: column; min-height: 680px">
+<div style="padding: 16px 20px; border-bottom: 1px solid #EEF1F5; display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+<h1 style="margin: 0; font-size: 20px; font-weight: 700; color: #002850">{{cur.label}}</h1>
+<span class="pill" style="background: #F4F6FA; color: #3D4A5C">{{cur.privacy}}</span>
+<span style="font-size: 13px; color: #5B6577">{{cur.topic}}</span>
+</div>
+
+<div style="flex: 1; padding: 16px 20px; display: flex; flex-direction: column; gap: 18px">
+<sc-for list="{{messages}}" as="m" hint-placeholder-count="3">
+<div style="display: flex; gap: 12px">
+<span class="av" aria-hidden="true">{{m.initials}}</span>
+<div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline">
+<span style="font-size: 14px; font-weight: 700">{{m.who}}</span>
+<span style="font-size: 12px; color: #5B6577">{{m.role}} · {{m.time}}</span>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.5">{{m.text}}</p>
+<sc-if value="{{m.hasCard}}" hint-placeholder-val="{{ false }}">
+<div style="margin-top: 4px; max-width: 420px; border: 1px solid #DCE3EC; border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; background: #F8FAFC">
+<span style="font-size: 12px; font-weight: 600; color: #5B6577">TICKET</span>
+<span style="font-size: 15px; font-weight: 700">ISS-00042 · Server does not boot</span>
+<span style="font-size: 13px; color: #3D4A5C">Delta Demo Bank · priority High</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<span class="pill" style="background: #E3F2E8; color: #1F6B3D">Covered by AGR-0007</span>
+<span class="pill" style="background: #DCE7F5; color: #002850">SLA on track · respond by 13:00</span>
+</div>
+<a href="Main.dc.html" style="font-size: 13px; font-weight: 600">Open ticket →</a>
+</div>
+</sc-if>
+</div>
+</div>
+</sc-for>
+</div>
+
+<div style="padding: 14px 20px; border-top: 1px solid #EEF1F5">
+<sc-if value="{{canPost}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 10px">
+<label for="msg" style="position: absolute; width: 1px; height: 1px; overflow: hidden">Message {{cur.label}}</label>
+<input id="msg" value="{{draft}}" onInput="{{onDraft}}" placeholder="Message {{cur.label}} — use @ to mention someone" style="flex: 1; min-width: 0; height: 44px; padding: 0 14px; border: 1px solid #C9D3E0; border-radius: 10px; font: inherit; font-size: 14px">
+<button onClick="{{send}}" style="height: 44px; padding: 0 20px; border: none; border-radius: 10px; background: #002850; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Send</button>
+</div>
+</sc-if>
+<sc-if value="{{readOnly}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; padding: 12px 14px; border-radius: 10px; background: #F4F6FA; font-size: 14px; color: #3D4A5C">This channel is read-only for you. Only Leadership and HR can post announcements. Reply in #general.</p>
+</sc-if>
+</div>
+</main>
+
+<aside aria-label="Who can see this channel" style="flex: 1 1 240px; max-width: 300px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 14px; align-self: flex-start">
+<h2 style="margin: 0; font-size: 16px; font-weight: 700; color: #002850">Who can see this</h2>
+<dl style="margin: 0; display: flex; flex-direction: column; gap: 12px; font-size: 14px">
+<div><dt style="color: #5B6577; font-size: 12px; font-weight: 600">LAYER</dt><dd style="margin: 2px 0 0">{{cur.layer}}</dd></div>
+<div><dt style="color: #5B6577; font-size: 12px; font-weight: 600">VISIBLE TO</dt><dd style="margin: 2px 0 0">{{cur.audience}}</dd></div>
+<div><dt style="color: #5B6577; font-size: 12px; font-weight: 600">WHO CAN POST</dt><dd style="margin: 2px 0 0">{{cur.posters}}</dd></div>
+</dl>
+<p style="margin: 0; padding-top: 12px; border-top: 1px solid #EEF1F5; font-size: 13px; color: #5B6577; line-height: 1.5">Shared ERP records show full details only to people whose role allows it. Leavers are removed from every channel automatically.</p>
+</aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { viewer: 'svc', channel: 'service-delivery', extra: {}, draft: '' };
+  }
+  renderVals() {
+    const people = {
+      hany: ['Hany Mostafa', 'CEO'], nour: ['Nour Samir', 'Service manager'], omar: ['Omar Hassan', 'Helpdesk agent'],
+      rania: ['Rania Fouad', 'HR'], ahmed: ['Ahmed Lotfy', 'IT support'], salma: ['Salma Tarek', 'Sales'],
+      laila: ['Laila Gamal', 'Finance director'], karim: ['Karim Fathy', 'Spare parts'], mona: ['Mona Adel', 'Field engineer']
+    };
+    const viewerPerson = { ceo: 'hany', svc: 'nour', agent: 'omar' };
+    const v = this.state.viewer;
+    const ALL = ['ceo', 'svc', 'agent'];
+    const ch = {
+      'announcements': { label: '#announcements', layer: 'Company-wide', see: ALL, priv: false, readOnlyFor: ['svc', 'agent'], audience: 'Everyone at ITSystems', posters: 'Leadership and HR only', topic: 'Official news, read-only for most staff',
+        msgs: [['rania', 'Sun 09:00', 'The updated leave policy is published in the HR module. Questions go to #general, not here.'], ['hany', 'Sun 09:20', 'Welcome to the three new engineers joining the service team this month.']] },
+      'general': { label: '#general', layer: 'Company-wide', see: ALL, priv: false, audience: 'Everyone at ITSystems', posters: 'Everyone', topic: 'Company chat',
+        msgs: [['ahmed', 'Sun 11:05', 'The Head office UPS batteries will be replaced on Thursday after 18:00.'], ['salma', 'Sun 11:12', 'Thanks, noted.']] },
+      'leadership': { label: '#leadership', layer: 'Leadership', see: ['ceo'], priv: true, audience: 'CEO and directors', posters: 'Members', topic: 'Leadership team',
+        msgs: [['hany', 'Sun 08:30', 'The ERP decision meeting is on 29 November. Please read the pack before then.'], ['laila', 'Sun 08:41', 'I will bring the cost options from the pack.']] },
+      'managers': { label: '#managers', layer: 'Managers', see: ['ceo', 'svc'], priv: true, audience: 'Department managers and leadership', posters: 'Members', topic: 'All department managers',
+        msgs: [['nour', 'Sun 10:02', 'The monthly SLA review is moved to Sunday at 10:00.'], ['karim', 'Sun 10:15', 'The spare-parts stock report will be ready by then.']] },
+      'service-delivery': { label: '#service-delivery', layer: 'Departments', see: ['svc', 'agent'], priv: true, audience: 'Service delivery team and its manager', posters: 'Members', topic: 'Service team, tickets and engineers',
+        msgs: [['omar', 'Sun 09:12', 'New ticket from Delta Demo Bank: server does not boot.', true], ['nour', 'Sun 09:15', '@Mona Adel can you take it? It is covered under AGR-0007, so the response is due by 13:00.'], ['mona', 'Sun 09:18', 'On my way, on site by 11:30.']] },
+      'it': { label: '#it', layer: 'Departments', see: ['svc', 'agent'], priv: true, audience: 'IT support team', posters: 'Members', topic: 'Internal IT requests',
+        msgs: [['ahmed', 'Sun 12:00', 'Laptops for the three new engineers are approved and will be ready on Sunday.']] },
+      'finance': { label: '#finance', layer: 'Departments', see: ['ceo'], priv: true, audience: 'Finance team and leadership', posters: 'Members', topic: 'Finance team',
+        msgs: [['laila', 'Sun 10:30', 'Month-end close starts on 26 November.']] },
+      'proj-delta': { label: '#proj-delta-bank-upgrade', layer: 'Projects and clients', see: ['svc', 'agent'], priv: true, audience: 'Named project members only', posters: 'Members', topic: 'Delta Demo Bank network upgrade',
+        msgs: [['salma', 'Sun 13:10', 'Kickoff with the client is on 17 November.'], ['nour', 'Sun 13:25', 'I shared the network diagram in the project folder.']] },
+      'dm-on': { dm: { svc: 'Omar Hassan', agent: 'Nour Samir' }, layer: 'Direct messages', see: ['svc', 'agent'], priv: true, audience: 'Only the two people in this chat', posters: 'Both people', topic: 'Direct message',
+        msgs: [['omar', 'Sun 14:02', 'Can you check the SLA on ISS-00039? It breached last night.'], ['nour', 'Sun 14:05', 'Seen it. I will call the client.']] },
+      'dm-hn': { dm: { ceo: 'Nour Samir', svc: 'Hany Mostafa' }, layer: 'Direct messages', see: ['ceo', 'svc'], priv: true, audience: 'Only the two people in this chat', posters: 'Both people', topic: 'Direct message',
+        msgs: [['hany', 'Sun 15:00', 'Can you show me the ERP prototype on Sunday?'], ['nour', 'Sun 15:04', 'Yes, at 10:30 after the SLA review.']] },
+      'grp-svc': { dm: { svc: 'Karim, Salma and you' }, layer: 'Direct messages', see: ['svc'], priv: true, audience: 'Only the three people in this group', posters: 'All three', topic: 'Small group',
+        msgs: [['karim', 'Sun 15:30', 'The disks for the spare-parts stock arrive on Tuesday.']] }
+    };
+    const order = [['Company-wide', ['announcements', 'general']], ['Leadership', ['leadership']], ['Managers', ['managers']], ['Departments', ['service-delivery', 'it', 'finance']], ['Projects and clients', ['proj-delta']], ['Direct messages', ['dm-on', 'dm-hn', 'grp-svc']]];
+    const visible = id => ch[id].see.includes(v);
+    const curId = visible(this.state.channel) ? this.state.channel : 'general';
+    const labelOf = id => (ch[id].dm ? ch[id].dm[v] : ch[id].label);
+    const layers = order.map(([name, ids]) => ({
+      name,
+      channels: ids.filter(visible).map(id => ({
+        label: labelOf(id), isPrivate: ch[id].priv, cls: id === curId ? 'ch on' : 'ch',
+        pick: () => this.setState({ channel: id, draft: '' })
+      }))
+    })).filter(l => l.channels.length > 0);
+    const c = ch[curId];
+    const initials = n => n.split(' ').map(p => p[0]).join('').slice(0, 2);
+    const base = c.msgs.map(([p, time, text, card]) => ({ who: people[p][0], role: people[p][1], time, text, hasCard: !!card, initials: initials(people[p][0]) }));
+    const me = people[viewerPerson[v]];
+    const added = (this.state.extra[curId] || []).map(text => ({ who: me[0], role: me[1], time: 'now', text, hasCard: false, initials: initials(me[0]) }));
+    const readOnly = (c.readOnlyFor || []).includes(v);
+    const viewers = [['ceo', 'CEO'], ['svc', 'Service manager'], ['agent', 'Helpdesk agent']].map(([k, label]) => ({
+      label, cls: k === v ? 'vw on' : 'vw', pick: () => this.setState({ viewer: k, draft: '' })
+    }));
+    return {
+      viewers,
+      layers,
+      cur: { label: labelOf(curId), privacy: c.priv ? 'Private' : 'Open to everyone', topic: c.topic, layer: c.layer, audience: c.audience, posters: c.posters },
+      messages: base.concat(added),
+      canPost: !readOnly,
+      readOnly,
+      draft: this.state.draft,
+      onDraft: e => this.setState({ draft: e.target.value }),
+      send: () => {
+        const text = this.state.draft.trim();
+        if (!text) return;
+        const list = (this.state.extra[curId] || []).concat([text]);
+        this.setState({ extra: { ...this.state.extra, [curId]: list }, draft: '' });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

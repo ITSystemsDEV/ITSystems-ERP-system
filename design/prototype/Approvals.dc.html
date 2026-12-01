@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Approvals inbox</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#F4F6FA}
+a{color:#2F5E99}a:hover{color:#002850}
+.filter{height:36px;padding:0 14px;border-radius:18px;border:1px solid #C9D3E0;background:#FFFFFF;color:#14213D;font:inherit;font-size:14px;cursor:pointer}
+.filter.on{background:#002850;border-color:#002850;color:#FFFFFF;font-weight:600}
+.item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px;border:1px solid #DCE3EC;border-radius:10px;background:#FFFFFF;font:inherit;color:#14213D;cursor:pointer}
+.item:hover{border-color:#4070A8}
+.item.sel{border-color:#4070A8;box-shadow:0 0 0 1px #4070A8 inset;background:#F5F8FD}
+.type{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:#DCE7F5;color:#002850;white-space:nowrap}
+.st{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.st-pending{background:#FFF3DC;color:#8A5300}.st-approved{background:#E3F2E8;color:#1F6B3D}.st-rejected{background:#FDECEA;color:#B42318}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #14213D; background: #F4F6FA; min-height: 100vh">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 12px 24px; background: #FFFFFF; border-bottom: 1px solid #DCE3EC">
+<a href="Home.dc.html" style="display: flex; align-items: center"><img src="/_blob/c2523e56bcfde83988541ad585aa12f1" alt="ITSystems home" style="height: 40px; width: auto"></a>
+<a href="Home.dc.html" style="font-size: 14px; font-weight: 600">← Home</a>
+<span style="margin-left: auto; font-size: 13px; color: #5B6577">Signed in as Hany Mostafa · CEO · sample data</span>
+</header>
+
+<div style="max-width: 1280px; margin: 0 auto; padding: 28px 24px 48px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 700; color: #002850">Approvals inbox</h1>
+<p style="margin: 0; font-size: 15px; color: #5B6577">Everything waiting for your decision, from every department, in one list. {{pendingCount}} still pending.</p>
+</div>
+
+<div role="group" aria-label="Filter by type" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{filters}}" as="f" hint-placeholder-count="5">
+<button class="{{f.cls}}" onClick="{{f.pick}}">{{f.label}}</button>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<div style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{items}}" as="it" hint-placeholder-count="6">
+<button class="{{it.cls}}" onClick="{{it.pick}}">
+<span class="type">{{it.type}}</span>
+<span style="display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0">
+<span style="font-size: 15px; font-weight: 600">{{it.title}}</span>
+<span style="font-size: 13px; color: #5B6577">{{it.who}} · {{it.age}}</span>
+</span>
+<span style="font-size: 14px; font-weight: 600; white-space: nowrap">{{it.amount}}</span>
+<span class="{{it.stCls}}">{{it.stLabel}}</span>
+</button>
+</sc-for>
+</div>
+
+<aside aria-label="Request details" style="flex: 1 1 340px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: space-between; gap: 10px; align-items: center">
+<span class="type">{{sel.type}}</span>
+<span class="{{sel.stCls}}">{{sel.stLabel}}</span>
+</div>
+<h2 style="margin: 0; font-size: 20px; font-weight: 700; color: #002850">{{sel.title}}</h2>
+<dl style="margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 10px 12px; font-size: 14px">
+<dt style="color: #5B6577">Requested by</dt><dd style="margin: 0">{{sel.who}}</dd>
+<dt style="color: #5B6577">Department</dt><dd style="margin: 0">{{sel.dept}}</dd>
+<dt style="color: #5B6577">Amount or length</dt><dd style="margin: 0; font-weight: 600">{{sel.amount}}</dd>
+<dt style="color: #5B6577">Details</dt><dd style="margin: 0; line-height: 1.5">{{sel.details}}</dd>
+<dt style="color: #5B6577">Check</dt><dd style="margin: 0; line-height: 1.5">{{sel.check}}</dd>
+</dl>
+<sc-if value="{{sel.pending}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="comment" style="font-size: 13px; font-weight: 600">Comment (optional)</label>
+<textarea id="comment" rows="3" value="{{comment}}" onInput="{{onComment}}" placeholder="Add a note for the requester" style="font: inherit; font-size: 14px; padding: 10px; border: 1px solid #C9D3E0; border-radius: 8px; resize: vertical"></textarea>
+</div>
+<div style="display: flex; gap: 10px; flex-wrap: wrap">
+<button onClick="{{approve}}" style="flex: 1 1 140px; height: 44px; border: none; border-radius: 8px; background: #1F6B3D; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Approve</button>
+<button onClick="{{reject}}" style="flex: 1 1 140px; height: 44px; border: 1px solid #B42318; border-radius: 8px; background: #FFFFFF; color: #B42318; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Reject</button>
+</div>
+</sc-if>
+<sc-if value="{{sel.decided}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 12px 14px; border-radius: 8px; background: #F4F6FA; font-size: 14px; line-height: 1.5">{{sel.result}}</div>
+<button onClick="{{undo}}" style="align-self: flex-start; height: 40px; padding: 0 14px; border: 1px solid #C9D3E0; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 14px; cursor: pointer">Undo decision</button>
+</sc-if>
+</aside>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { filter: 'all', selected: 'a1', decisions: {}, comment: '' };
+  }
+  renderVals() {
+    const data = [
+      { id: 'a1', kind: 'leave', type: 'Leave', title: 'Annual leave, 15 to 17 November', who: 'Mona Adel', dept: 'Service delivery', amount: '3 days', age: 'today', details: 'Field engineer on the Delta Demo Bank account. Cover arranged with Karim Fathy.', check: 'Leave balance 14 days. No other engineer on that account is off these dates.' },
+      { id: 'a2', kind: 'purchase', type: 'Purchase', title: '2 server disks for spare-parts stock', who: 'Karim Fathy', dept: 'Spare parts', amount: 'EGP 38,000', age: '1 day', details: 'Stock for maintenance agreements that include spare parts. Two suppliers quoted.', check: 'Within the monthly spare-parts budget. Lowest of two quotes.' },
+      { id: 'a3', kind: 'discount', type: 'Discount', title: 'Quotation Q-0112, Cairo Demo University', who: 'Salma Tarek', dept: 'Sales', amount: '8%', age: '2 days', details: 'Turnkey network upgrade. Client asked for a discount to sign this month.', check: 'Above the 5% sales limit, so it needs your approval.' },
+      { id: 'a4', kind: 'expense', type: 'Expense', title: 'Transport to Giza Demo Factory site', who: 'Youssef Nabil', dept: 'Service delivery', amount: 'EGP 450', age: '2 days', details: 'Emergency visit for ticket ISS-00038. Receipt attached.', check: 'Receipt matches the ticket visit date.' },
+      { id: 'a5', kind: 'leave', type: 'Leave', title: 'Casual leave, 12 November', who: 'Nour Samir', dept: 'Service delivery', amount: '1 day', age: 'today', details: 'Personal errand.', check: 'Leave balance 9 days. Monthly SLA review moved to 13 November.' },
+      { id: 'a6', kind: 'purchase', type: 'Purchase', title: 'UPS battery set for Head office', who: 'Ahmed Lotfy', dept: 'IT support', amount: 'EGP 12,500', age: '3 days', details: 'Current batteries failed the quarterly test.', check: 'Within the IT budget.' }
+    ];
+    const dec = this.state.decisions;
+    const status = id => dec[id] || 'pending';
+    const stLabel = s => (s === 'approved' ? 'Approved' : s === 'rejected' ? 'Rejected' : 'Pending');
+    const f = this.state.filter;
+    const filters = [['all', 'All'], ['leave', 'Leave'], ['purchase', 'Purchases'], ['expense', 'Expenses'], ['discount', 'Discounts']].map(([k, label]) => ({
+      label, cls: f === k ? 'filter on' : 'filter', pick: () => this.setState({ filter: k })
+    }));
+    const items = data.filter(d => f === 'all' || d.kind === f).map(d => ({
+      ...d,
+      cls: d.id === this.state.selected ? 'item sel' : 'item',
+      stCls: 'st st-' + status(d.id),
+      stLabel: stLabel(status(d.id)),
+      pick: () => this.setState({ selected: d.id, comment: '' })
+    }));
+    const s = data.find(d => d.id === this.state.selected) || data[0];
+    const st = status(s.id);
+    const decide = v => () => this.setState({ decisions: { ...dec, [s.id]: v } });
+    const note = this.state.comment ? ' Your comment was sent: "' + this.state.comment + '"' : '';
+    return {
+      filters,
+      items,
+      pendingCount: data.filter(d => status(d.id) === 'pending').length,
+      sel: {
+        ...s,
+        stCls: 'st st-' + st,
+        stLabel: stLabel(st),
+        pending: st === 'pending',
+        decided: st !== 'pending',
+        result: (st === 'approved' ? 'Approved. ' + s.who + ' gets a notification in ITS Connect.' : 'Rejected. ' + s.who + ' gets a notification in ITS Connect.') + note
+      },
+      comment: this.state.comment,
+      onComment: e => this.setState({ comment: e.target.value }),
+      approve: decide('approved'),
+      reject: decide('rejected'),
+      undo: () => { const d = { ...dec }; delete d[s.id]; this.setState({ decisions: d }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

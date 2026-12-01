@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ITSystems ERP site map</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#F4F6FA}
+a{color:#2F5E99}a:hover{color:#002850}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+.ph-now{background:#FDEBDD;color:#8A3B0A;border-color:#F0B48A}
+.ph1{background:#DCE7F5;color:#002850;border-color:#9DB7DA}
+.ph2{background:#EEF3FA;color:#24456F;border-color:#C9D7EA}
+.ph3{background:#FFFFFF;color:#3D4A5C;border-color:#9DB7DA;border-style:dashed}
+.card{display:flex;flex-direction:column;gap:8px;background:#FFFFFF;border:1px solid #DCE3EC;border-radius:12px;padding:18px 18px 16px;text-decoration:none;color:#14213D;min-height:132px;box-sizing:border-box}
+a.card:hover{border-color:#4070A8;color:#14213D}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #14213D; background: #F4F6FA; min-height: 100vh; box-sizing: border-box; padding: 40px 24px 64px">
+<div style="max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px">
+<div style="display: flex; align-items: center; gap: 24px; flex-wrap: wrap">
+<img src="/_blob/c2523e56bcfde83988541ad585aa12f1" alt="ITSystems" style="height: 64px; width: auto">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 32px; font-weight: 700; color: #002850">ITSystems ERP</h1>
+<p style="margin: 0; font-size: 16px; color: #5B6577">Site map: every module in the design prototype, grouped by area. Click a highlighted card to open it.</p>
+</div>
+</div>
+<span class="chip" style="background: #FFFFFF; color: #3D4A5C; border-color: #DCE3EC">Design prototype · fictional sample data</span>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<span style="font-size: 13px; color: #5B6577; font-weight: 600">Delivery:</span>
+<span class="chip ph-now">Working prototype by 30 Nov</span>
+<span class="chip ph1">Phase 1</span>
+<span class="chip ph2">Phase 2</span>
+<span class="chip ph3">Phase 3 · specialist review</span>
+</div>
+
+<sc-for list="{{groups}}" as="group" hint-placeholder-count="6">
+<section style="display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 700; color: #002850">{{group.name}}</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px">
+<sc-for list="{{group.cards}}" as="card" hint-placeholder-count="3">
+<sc-if value="{{card.linked}}" hint-placeholder-val="{{ false }}">
+<a class="card" href="{{card.href}}" style="border-color: #4070A8; box-shadow: 0 0 0 1px #4070A8 inset">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px">
+<span style="font-size: 16px; font-weight: 700">{{card.name}}</span>
+<span class="chip {{card.chip}}">{{card.phase}}</span>
+</div>
+<span style="font-size: 14px; color: #5B6577; line-height: 1.45">{{card.desc}}</span>
+<span style="margin-top: auto; font-size: 13px; font-weight: 600; color: #2F5E99">Open screen →</span>
+</a>
+</sc-if>
+<sc-if value="{{card.plain}}" hint-placeholder-val="{{ true }}">
+<div class="card">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px">
+<span style="font-size: 16px; font-weight: 700">{{card.name}}</span>
+<span class="chip {{card.chip}}">{{card.phase}}</span>
+</div>
+<span style="font-size: 14px; color: #5B6577; line-height: 1.45">{{card.desc}}</span>
+<span style="margin-top: auto; font-size: 12px; color: #5B6577">Screen in round 2</span>
+</div>
+</sc-if>
+</sc-for>
+</div>
+</section>
+</sc-for>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const c = (name, desc, phase, href) => {
+      const chip = phase === 'now' ? 'ph-now' : phase === 1 ? 'ph1' : phase === 2 ? 'ph2' : 'ph3';
+      const label = phase === 'now' ? 'Working by 30 Nov' : 'Phase ' + phase;
+      return { name, desc, chip, phase: label, href: href || '', linked: !!href, plain: !href };
+    };
+    return {
+      groups: [
+        { name: 'Everyone', cards: [
+          c('Home dashboard', 'Key numbers for your role, what needs your attention today.', 1, 'Home.dc.html'),
+          c('Approvals inbox', 'Every leave, purchase, expense and discount waiting for you, in one list.', 1, 'Approvals.dc.html'),
+          c('ITS Connect', 'Team chat: company, leadership, managers, department, project and direct channels.', 1, 'Connect.dc.html'),
+          c('Self-service', 'Request leave, see payslips, ask IT for a laptop or access, on desktop or phone.', 1)
+        ]},
+        { name: 'Service and IT', cards: [
+          c('Service delivery', 'Agreements, covered hardware, tickets with automatic coverage check, SLA, renewals.', 'now'),
+          c('IT support', 'Internal requests from staff and company asset assignment.', 1)
+        ]},
+        { name: 'People', cards: [
+          c('Human resources', 'Employee records, org chart, leave, attendance, onboarding, appraisals.', 1),
+          c('Outsourcing and staffing', 'Staff placed at client sites, timesheets, certifications.', 2),
+          c('Payroll', 'Salary structures, payslips, tax and social insurance.', 3)
+        ]},
+        { name: 'Operations', cards: [
+          c('Procurement', 'Purchase requests, approvals, purchase orders, suppliers.', 2),
+          c('Spare parts and warehouse', 'Stock by warehouse, serial numbers, parts used on tickets.', 2),
+          c('Projects', 'Turnkey project plans, tasks, timesheets, budget against actual.', 2)
+        ]},
+        { name: 'Commercial and finance', cards: [
+          c('Sales and CRM', 'Leads, pipeline and quotations for turnkey projects.', 2),
+          c('Finance and accounting', 'Invoices with tax e-invoice status, payments, expenses, statements.', 3)
+        ]},
+        { name: 'Administration', cards: [
+          c('Roles and permissions', 'Who can see and do what in each module.', 1)
+        ]}
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

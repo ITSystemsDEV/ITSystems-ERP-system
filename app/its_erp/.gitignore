@@ -1,0 +1,9 @@
+*.pyc
+__pycache__/
+*.egg-info/
+.DS_Store
+node_modules/
+frontend/dist/
+its_erp/public/frontend/
+its_erp/www/its.html.bak
+.env

@@ -1,0 +1,31 @@
+# Source archives (the handoff pack is committed unzipped)
+*.zip
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+
+# Node / portal build
+node_modules/
+frontend/dist/
+
+# Frappe / bench (never commit site config or data)
+sites/
+site_config.json
+*.sql
+*.sql.gz
+logs/
+
+# Local secrets and deployment values
+.env
+.env.*
+!.env.example
+deploy/secrets/
+
+# Editors and OS
+.vscode/*
+.idea/
+.DS_Store
+Thumbs.db
