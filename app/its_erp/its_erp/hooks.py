@@ -54,10 +54,10 @@ default_log_clearing_doctypes = {"ITS Web Intake Log": 30}
 # Record-level permissions (docs/05-roles-permissions.md §3)
 # ---------------------------------------------------------------------------
 permission_query_conditions = {
-	# "Issue": "its_erp.its_core.permissions.issue_query_conditions",
+	"Issue": "its_erp.its_core.permissions.issue_query_conditions",
 }
 has_permission = {
-	# "Issue": "its_erp.its_core.permissions.issue_has_permission",
+	"Issue": "its_erp.its_core.permissions.issue_has_permission",
 }
 
 # ---------------------------------------------------------------------------

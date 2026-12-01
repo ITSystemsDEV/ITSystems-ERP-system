@@ -7,6 +7,7 @@ never in manual clicks.
 
 import frappe
 
+from its_erp.setup.roles import ensure_roles
 from its_erp.setup.web_intake import ensure_web_intake_setup
 
 
@@ -28,5 +29,6 @@ def _ensure_setup():
 	- Step 2: Item Group "Customer Hardware", Service Level Agreement "Standard 8x5" (PLACEHOLDER Q3)
 	- Step 6: Raven channels from ITS Channel Rule records, the "ITS Bot" user
 	"""
+	ensure_roles()
 	ensure_web_intake_setup()
 	frappe.logger("its_erp").info("its_erp setup check complete")
